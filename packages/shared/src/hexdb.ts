@@ -23,7 +23,8 @@ export async function lookupAircraft(
   signal?: AbortSignal,
 ): Promise<AircraftInfo | null> {
   const res = await fetch(`${ENDPOINT}/${hex.toUpperCase()}`, { signal });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`hexdb HTTP ${res.status}`);
   const data = (await res.json()) as RawHexDb;
   if (!data.ModeS) return null;
   return {
